@@ -1,6 +1,16 @@
 <?php
 require_once __DIR__ . '/../config.php';
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.save_path', sys_get_temp_dir());
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 try {
     $dsn = 'pgsql:host=' . DB_HOST . ';port=' . (defined('DB_PORT') ? DB_PORT : '5432') . ';dbname=' . DB_NAME . ';sslmode=require';
     $pdo = new PDO($dsn, DB_USER, DB_PASS, [
